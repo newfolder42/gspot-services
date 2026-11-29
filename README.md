@@ -31,7 +31,7 @@ All incoming messages are parsed with **Zod** before reaching a handler. Invalid
 
 | Layer | Choice |
 |---|---|
-| Runtime | Node.js 20, TypeScript 6 |
+| Runtime | Node.js 24 LTS, TypeScript 6 |
 | Message bus | Redis 8 server, `redis` v5 client (Pub/Sub, pattern subscribe `gspot:*`) |
 | Database | PostgreSQL (via `pg` v8) |
 | Validation | Zod v4 |

@@ -86,6 +86,12 @@ import { PostCommentCreatedEvent } from "./types/post-comment-created";
 import { ItemFoundSchema } from "./types/item-found";
 import handleItemFound from "./handlers/notifications/itemFound";
 import handleItemFoundAchievements from "./handlers/achievements/handleItemFoundAchievements";
+import { TradeCompletedSchema } from "./types/trade-completed";
+import handleTradeCompletedAchievements from "./handlers/achievements/handleTradeCompletedAchievements";
+import { TradeRequestedSchema, TradeReviewedSchema } from "./types/trade-requests";
+import handleTradeRequested from "./handlers/notifications/tradeRequested";
+import handleTradeReviewed from "./handlers/notifications/tradeReviewed";
+import { expireTradeRequests } from "./jobs/expireTradeRequests";
 import { PostLocationDisputedSchema } from "./types/post-location-disputed";
 import handlePostLocationDisputed from "./handlers/notifications/postLocationDisputed";
 import { PostSuspendedSchema } from "./types/post-suspended";
@@ -129,6 +135,8 @@ async function start() {
   mediator.register('gspot:zone_quest:completed', withSchema(ZoneQuestCompletedSchema, handleZoneQuestCompletedConnections));
   mediator.register('gspot:zone_quest:created', withSchema(ZoneQuestCreatedSchema, handleZoneQuestCreated));
   mediator.register('gspot:item:found', withSchema(ItemFoundSchema, handleItemFound));
+  mediator.register('gspot:trade:requested', withSchema(TradeRequestedSchema, handleTradeRequested));
+  mediator.register('gspot:trade:reviewed', withSchema(TradeReviewedSchema, handleTradeReviewed));
 
   // location disputes: a guesser contests a post's location, staff suspend it, the author corrects it
   mediator.register('gspot:post:location-disputed', withSchema(PostLocationDisputedSchema, handlePostLocationDisputed));
@@ -179,6 +187,7 @@ async function start() {
   mediator.register('gspot:zone_quest:completed', withSchema(ZoneQuestCompletedSchema, handleZoneQuestCompletedAchievements));
   mediator.register('gspot:hide_and_seek:found', withSchema(HideAndSeekFoundSchema, handleHideAndSeekAchievements));
   mediator.register('gspot:item:found', withSchema(ItemFoundSchema, handleItemFoundAchievements));
+  mediator.register('gspot:trade:completed', withSchema(TradeCompletedSchema, handleTradeCompletedAchievements));
 
   // Subscribe to Redis events
   await redis.pSubscribe('gspot:*', async (message, channel) => {
@@ -204,6 +213,9 @@ async function start() {
 
   // Close hide-and-seek games past their end time and release their player rows (every minute)
   cron.schedule('* * * * *', endExpiredHideAndSeekGames);
+
+  // Settle trade requests past their 48 hours and tell their owners (every 5 minutes)
+  cron.schedule('*/5 * * * *', expireTradeRequests, { timezone: 'Asia/Tbilisi' });
 
   // Schedule deletion of old notifications (daily at midnight)
   cron.schedule('0 0 * * *', deleteOldNotifications);

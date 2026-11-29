@@ -300,6 +300,19 @@ export function buildPushMessage(type: string, details: Record<string, any>): Pu
       return { title: 'დამალობანა', body: `დასრულდა: ${details.title}` };
     case 'item-found':
       return { title: 'ინვენტარი', body: `შენს ინვენტარში მატებაა - ${details.itemName}` };
+    case 'trade-requested':
+      return { title: by(details.userAlias), body: `ითხოვს გაცვლას: ${details.characterName}` };
+    case 'trade-approved':
+      return { title: 'გაცვლა', body: `დადასტურდა: ${details.characterName}` };
+    case 'trade-rejected':
+      return {
+        title: 'გაცვლა',
+        body: details.reason
+          ? `უარყოფილია: ${details.characterName}. ${String(details.reason).slice(0, 120)}`
+          : `უარყოფილია: ${details.characterName}`,
+      };
+    case 'trade-expired':
+      return { title: 'გაცვლა', body: `მოთხოვნას ვადა გაუვიდა: ${details.characterName}` };
     case 'post-location-disputed': {
       const reason = locationDisputeReasonLabel(details.reason);
       return {
