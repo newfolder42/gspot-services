@@ -88,6 +88,7 @@ import handleItemFound from "./handlers/notifications/itemFound";
 import handleItemFoundAchievements from "./handlers/achievements/handleItemFoundAchievements";
 import { TradeCompletedSchema } from "./types/trade-completed";
 import handleTradeCompletedAchievements from "./handlers/achievements/handleTradeCompletedAchievements";
+import handleXpForTradeCompleted from "./handlers/xp/handleXpForTradeCompleted";
 import { TradeRequestedSchema, TradeReviewedSchema } from "./types/trade-requests";
 import handleTradeRequested from "./handlers/notifications/tradeRequested";
 import handleTradeReviewed from "./handlers/notifications/tradeReviewed";
@@ -188,6 +189,7 @@ async function start() {
   mediator.register('gspot:hide_and_seek:found', withSchema(HideAndSeekFoundSchema, handleHideAndSeekAchievements));
   mediator.register('gspot:item:found', withSchema(ItemFoundSchema, handleItemFoundAchievements));
   mediator.register('gspot:trade:completed', withSchema(TradeCompletedSchema, handleTradeCompletedAchievements));
+  mediator.register('gspot:trade:completed', withSchema(TradeCompletedSchema, handleXpForTradeCompleted));
 
   // Subscribe to Redis events
   await redis.pSubscribe('gspot:*', async (message, channel) => {

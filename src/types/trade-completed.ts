@@ -8,8 +8,9 @@ export const TradeCompletedPayloadSchema = z.object({
 });
 
 /**
- * Published by gspot-web after a trade has committed — the items have already moved. The only
- * follow-up is the items_collected achievement, since a reward may be a new item.
+ * Published by gspot-web after a trade has committed — the items and currencies have already
+ * moved. Follow-ups: the items_collected achievement (a reward may be a new item) and the
+ * experience an offer pays, which only this service may grant.
  */
 export const TradeCompletedSchema = z.object({
   resource: z.literal('trade'),
