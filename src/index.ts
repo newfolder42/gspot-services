@@ -61,6 +61,7 @@ import handleQuestCompletedFeedEvent from "./handlers/feed/questCompletedFeedEve
 import handleAchievementUnlockedFeedEvent from "./handlers/feed/achievementUnlockedFeedEvent";
 import handleQuestCreatedFeedEvent from "./handlers/feed/questCreatedFeedEvent";
 import { deleteOldFeedEvents } from "./jobs/deleteOldFeedEvents";
+import { announceMonthlyZoneLeaderboards, announceWeeklyZoneLeaderboards } from "./jobs/zoneLeaderboardFeedEvents";
 import handleUserActivityStreak from "./handlers/streaks/handleUserActivityStreak";
 import { PostPublishedEvent } from "./types/post-published";
 import { PostGuessedEvent } from "./types/post-guessed";
@@ -224,6 +225,10 @@ async function start() {
 
   // Schedule deletion of expired feed events (daily at midnight)
   cron.schedule('0 0 * * *', deleteOldFeedEvents);
+
+  // Post last week's (Mondays) and last month's (the 1st) zone top 3 to the feed, at 10:00 Tbilisi
+  cron.schedule('0 10 * * 1', announceWeeklyZoneLeaderboards, { timezone: 'Asia/Tbilisi' });
+  cron.schedule('0 10 1 * *', announceMonthlyZoneLeaderboards, { timezone: 'Asia/Tbilisi' });
 
   // Recalculate zone tag ordering by usage every 30 minutes during daytime
   cron.schedule('*/30 10-22 * * *', reorderZoneTagsByUsage);

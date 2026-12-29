@@ -298,6 +298,11 @@ export function buildPushMessage(type: string, details: Record<string, any>): Pu
         : { title: 'დამალობანა', body: `იპოვე ${details.hostAlias}!` };
     case 'hide-and-seek-ended':
       return { title: 'დამალობანა', body: `დასრულდა: ${details.title}` };
+    case 'zone-leaderboard-placed': {
+      const place = ['პირველი', 'მეორე', 'მესამე'][details.rank - 1];
+      const board = details.period === 'monthly' ? 'თვის' : 'კვირის';
+      return { title: 'ლიდერბორდი', body: `დაიკავე ${place} ადგილი ${board} ლიდერბორდზე: ${details.zoneName}` };
+    }
     case 'item-found':
       return { title: 'ინვენტარი', body: `შენს ინვენტარში მატებაა - ${details.itemName}` };
     case 'trade-requested':
