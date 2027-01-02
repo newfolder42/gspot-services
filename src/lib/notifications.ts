@@ -303,6 +303,8 @@ export function buildPushMessage(type: string, details: Record<string, any>): Pu
       const board = details.period === 'monthly' ? 'თვის' : 'კვირის';
       return { title: 'ლიდერბორდი', body: `დაიკავე ${place} ადგილი ${board} ლიდერბორდზე: ${details.zoneName}` };
     }
+    case 'streak-reminder':
+      return { title: 'უწყვეტობა', body: `არ გაწყვიტო ${details.days}-დღიანი უწყვეტობა` };
     case 'item-found':
       return { title: 'ინვენტარი', body: `შენს ინვენტარში მატებაა - ${details.itemName}` };
     case 'trade-requested':
@@ -353,7 +355,7 @@ export function buildPushMessage(type: string, details: Record<string, any>): Pu
 /**
  * Pushes a notification to every device the user has registered.
  */
-async function sendPushForNotification(
+export async function sendPushForNotification(
   userId: number,
   type: string,
   details: Record<string, any>,

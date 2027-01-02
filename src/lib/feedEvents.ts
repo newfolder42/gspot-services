@@ -34,7 +34,7 @@ async function getQuestCharacterAvatar(questId: number): Promise<string | null> 
   const res = await query(
     `SELECT zc.avatar_url
      FROM zone_quests zq
-     LEFT JOIN zone_quest_characters zc ON zc.id = zq.character_id
+     LEFT JOIN characters zc ON zc.id = zq.character_id
      WHERE zq.id = $1
      LIMIT 1`,
     [questId]

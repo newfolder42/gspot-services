@@ -22,7 +22,7 @@ async function getTrade(tradeId: number): Promise<TradeRow | null> {
             zc.name AS character_name, z.slug AS zone_slug, t.status, t.reject_reason
      FROM trades t
      JOIN users u ON u.id = t.user_id
-     LEFT JOIN zone_quest_characters zc ON zc.id = t.character_id
+     LEFT JOIN characters zc ON zc.id = t.character_id
      LEFT JOIN zones z ON z.id = t.zone_id
      WHERE t.id = $1`,
     [tradeId]

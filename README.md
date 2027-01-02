@@ -21,6 +21,7 @@ Cron jobs run alongside the subscriber loop:
   - Delete old notifications
   - Delete expired pending registrations
   - Email unseen notifications
+  - Push streak reminders
 ```
 
 All incoming messages are parsed with **Zod** before reaching a handler. Invalid payloads are logged and dropped — they never reach business logic.

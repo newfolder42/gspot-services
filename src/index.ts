@@ -94,6 +94,7 @@ import { TradeRequestedSchema, TradeReviewedSchema } from "./types/trade-request
 import handleTradeRequested from "./handlers/notifications/tradeRequested";
 import handleTradeReviewed from "./handlers/notifications/tradeReviewed";
 import { expireTradeRequests } from "./jobs/expireTradeRequests";
+import { sendStreakReminders } from "./jobs/streakReminders";
 import { PostLocationDisputedSchema } from "./types/post-location-disputed";
 import handlePostLocationDisputed from "./handlers/notifications/postLocationDisputed";
 import { PostSuspendedSchema } from "./types/post-suspended";
@@ -229,6 +230,9 @@ async function start() {
   // Post last week's (Mondays) and last month's (the 1st) zone top 3 to the feed, at 10:00 Tbilisi
   cron.schedule('0 10 * * 1', announceWeeklyZoneLeaderboards, { timezone: 'Asia/Tbilisi' });
   cron.schedule('0 10 1 * *', announceMonthlyZoneLeaderboards, { timezone: 'Asia/Tbilisi' });
+
+  // Remind users with a running streak who have not been active today, at 23:00 Tbilisi
+  cron.schedule('0 23 * * *', sendStreakReminders, { timezone: 'Asia/Tbilisi' });
 
   // Recalculate zone tag ordering by usage every 30 minutes during daytime
   cron.schedule('*/30 10-22 * * *', reorderZoneTagsByUsage);
